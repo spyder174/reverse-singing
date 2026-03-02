@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <!-- SEO META - this is what Google and AI read -->
+  <title>Singing in Reverse App — Reverse Audio & Singing Challenge for iOS</title>
+  <meta name="description" content="The best app for singing in reverse and reverse audio challenges. Record, flip your voice backwards, layer multitrack reverse audio. Free on iOS.">
+  <meta name="keywords" content="singing in reverse, reverse audio, reverse singing challenge, reverse singing app, backwards voice recorder, reverse audio app iOS">
+  
+  <!-- Open Graph for social sharing -->
+  <meta property="og:title" content="Singing in Reverse: Audio Mix">
+  <meta property="og:description" content="Record. Reverse. Imitate. Reveal. The only reverse singing app with multitrack studio.">
+  <meta property="og:url" content="https://YOUR_USERNAME.github.io/reverse-singing">
+  
+  <!-- Canonical -->
+  <link rel="canonical" href="https://YOUR_USERNAME.github.io/reverse-singing">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:ital@0;1&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #111118;
+      --accent: #7c3aed;
+      --accent2: #06b6d4;
+      --text: #f0f0ff;
+      --muted: #6b6b8a;
+      --border: rgba(124,58,237,0.2);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Animated background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: 
+        radial-gradient(ellipse 60% 50% at 20% 20%, rgba(124,58,237,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 80% 80%, rgba(6,182,212,0.08) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+    /* NAV */
+    nav {
+      padding: 24px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      font-family: 'Space Mono', monospace;
+    }
+
+    .nav-cta {
+      background: var(--accent);
+      color: white;
+      text-decoration: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      transition: opacity 0.2s;
+    }
+    .nav-cta:hover { opacity: 0.85; }
+
+    /* HERO */
+    .hero {
+      padding: 80px 0 60px;
+      text-align: center;
+    }
+
+    .hero-eyebrow {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.1s;
+    }
+
+    .hero h1 {
+      font-size: clamp(42px, 8vw, 80px);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.2s;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 20px;
+      color: var(--muted);
+      max-width: 560px;
+      margin: 0 auto 40px;
+      line-height: 1.6;
+      font-weight: 400;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.3s;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--accent);
+      color: white;
+      text-decoration: none;
+      padding: 18px 36px;
+      border-radius: 14px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      transition: transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 40px rgba(124,58,237,0.4);
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.4s;
+    }
+    .hero-cta:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 60px rgba(124,58,237,0.6);
+    }
+
+    .hero-cta svg { width: 20px; height: 20px; }
+
+    .hero-note {
+      margin-top: 16px;
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.5s;
+    }
+
+    /* WAVEFORM VISUAL */
+    .waveform {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      margin: 60px auto 0;
+      height: 60px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease forwards 0.6s;
+    }
+
+    .waveform span {
+      display: block;
+      width: 3px;
+      border-radius: 2px;
+      background: linear-gradient(to top, var(--accent), var(--accent2));
+      animation: wave 1.2s ease-in-out infinite;
+    }
+
+    .waveform span:nth-child(odd) { animation-delay: -0.4s; }
+    .waveform span:nth-child(3n) { animation-delay: -0.8s; }
+
+    @keyframes wave {
+      0%, 100% { transform: scaleY(0.3); opacity: 0.4; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+
+    /* HOW IT WORKS — SEO section */
+    .section { padding: 80px 0; }
+
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 16px;
+    }
+
+    .section h2 {
+      font-size: clamp(28px, 5vw, 44px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 48px;
+      line-height: 1.1;
+    }
+
+    /* STEPS */
+    .steps {
+      display: grid;
+      gap: 2px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 64px 1fr;
+      gap: 24px;
+      align-items: start;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .step:last-child { border-bottom: none; }
+
+    .step-num {
+      font-family: 'Space Mono', monospace;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--accent);
+      opacity: 0.4;
+      line-height: 1;
+    }
+
+    .step h3 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .step p {
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 16px;
+      font-weight: 400;
+    }
+
+    /* FEATURES */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      transition: border-color 0.2s;
+    }
+
+    .feature-card:hover { border-color: rgba(124,58,237,0.5); }
+
+    .feature-icon {
+      font-size: 28px;
+      margin-bottom: 16px;
+    }
+
+    .feature-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .feature-card p {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+      font-weight: 400;
+    }
+
+    /* FAQ — AI reads this for featured snippets */
+    .faq { padding: 80px 0; }
+
+    .faq-item {
+      border-bottom: 1px solid var(--border);
+      padding: 28px 0;
+    }
+
+    .faq-item:last-child { border-bottom: none; }
+
+    .faq-item h3 {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: -0.01em;
+    }
+
+    .faq-item p {
+      color: var(--muted);
+      line-height: 1.7;
+      font-size: 16px;
+      font-weight: 400;
+    }
+
+    .faq-item a { color: var(--accent2); text-decoration: none; }
+
+    /* CTA BOTTOM */
+    .cta-bottom {
+      text-align: center;
+      padding: 80px 0 120px;
+    }
+
+    .cta-bottom h2 {
+      font-size: clamp(32px, 6vw, 56px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+      line-height: 1.1;
+    }
+
+    .cta-bottom p {
+      color: var(--muted);
+      font-size: 18px;
+      margin-bottom: 40px;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    footer p {
+      color: var(--muted);
+      font-size: 14px;
+      font-family: 'Space Mono', monospace;
+    }
+
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--text); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Schema.org structured data hint for screen readers */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+    }
+  </style>
+</head>
+<body>
+
+<!-- Schema.org markup — AI и Google читают это -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "MobileApplication",
+  "name": "Singing in Reverse: Audio Mix",
+  "description": "The best app for singing in reverse and reverse audio challenges. Multitrack studio, professional effects, and iCloud sync.",
+  "operatingSystem": "iOS",
+  "applicationCategory": "MusicApplication",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "url": "https://apps.apple.com/us/app/reverse-singing-audio/id6757313828"
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is singing in reverse?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Singing in reverse is a vocal challenge where you record yourself singing, reverse the audio, learn to imitate the backwards sounds, then reverse that imitation to reveal the original song. It's a viral trend on TikTok and Instagram."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the best app for singing in reverse?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Singing in Reverse: Audio Mix is the best iOS app for the reverse singing challenge. It's the only app with multitrack recording, letting you layer reversed vocals over backing tracks. Available free on the App Store."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How does reverse audio work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Reverse audio plays a recording backwards. When you reverse a voice recording, consonants and vowels flip in unexpected ways, creating strange sounds. The reverse singing challenge uses this: if you can imitate those backwards sounds, reversing your imitation recreates the original."
+      }
+    }
+  ]
+}
+</script>
+
+<div class="container">
+  <nav>
+    <div class="logo">↩ Reverse Audio</div>
+    <a href="https://apps.apple.com/us/app/reverse-singing-audio/id6757313828" class="nav-cta">Download Free</a>
+  </nav>
+</div>
+
+<div class="container">
+  <section class="hero">
+    <p class="hero-eyebrow">The Reverse Singing App for iOS</p>
+    <h1>Singing<br><span>in Reverse</span><br>Done Right</h1>
+    <p class="hero-sub">Record. Reverse. Imitate. Reveal. The only reverse audio app with a full multitrack studio.</p>
+    <a href="https://apps.apple.com/us/app/reverse-singing-audio/id6757313828" class="hero-cta">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+      Download on App Store
+    </a>
+    <p class="hero-note">Free · iOS 17.6+ · No account needed</p>
+
+    <div class="waveform" aria-hidden="true">
+      <span style="height:12px"></span>
+      <span style="height:28px"></span>
+      <span style="height:44px"></span>
+      <span style="height:36px"></span>
+      <span style="height:52px"></span>
+      <span style="height:40px"></span>
+      <span style="height:56px"></span>
+      <span style="height:44px"></span>
+      <span style="height:60px"></span>
+      <span style="height:48px"></span>
+      <span style="height:56px"></span>
+      <span style="height:40px"></span>
+      <span style="height:52px"></span>
+      <span style="height:36px"></span>
+      <span style="height:44px"></span>
+      <span style="height:28px"></span>
+      <span style="height:36px"></span>
+      <span style="height:20px"></span>
+      <span style="height:28px"></span>
+      <span style="height:14px"></span>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS — Главный SEO раздел -->
+  <section class="section">
+    <p class="section-label">How It Works</p>
+    <h2>How to Sing<br>in Reverse</h2>
+
+    <div class="steps" itemscope itemtype="https://schema.org/HowTo">
+      <meta itemprop="name" content="How to Sing in Reverse">
+      <meta itemprop="description" content="Step by step guide to the reverse singing challenge">
+
+      <div class="step" itemprop="step" itemscope itemtype="https://schema.org/HowToStep">
+        <div class="step-num">01</div>
+        <div>
+          <h3 itemprop="name">Record yourself singing</h3>
+          <p itemprop="text">Open the app and record yourself singing any song. Start with a short phrase — one line is perfect for beginners.</p>
+        </div>
+      </div>
+
+      <div class="step" itemprop="step" itemscope itemtype="https://schema.org/HowToStep">
+        <div class="step-num">02</div>
+        <div>
+          <h3 itemprop="name">Reverse the audio</h3>
+          <p itemprop="text">Tap reverse. Listen to what your voice sounds like backwards. Play it several times — your brain needs to decode the phonetics.</p>
+        </div>
+      </div>
+
+      <div class="step" itemprop="step" itemscope itemtype="https://schema.org/HowToStep">
+        <div class="step-num">03</div>
+        <div>
+          <h3 itemprop="name">Learn the backwards sounds</h3>
+          <p itemprop="text">Slow it down to 0.5x speed. Break it into syllable chunks. Write down what the reversed sounds remind you of phonetically.</p>
+        </div>
+      </div>
+
+      <div class="step" itemprop="step" itemscope itemtype="https://schema.org/HowToStep">
+        <div class="step-num">04</div>
+        <div>
+          <h3 itemprop="name">Imitate the reversed sounds</h3>
+          <p itemprop="text">Record yourself making those backwards sounds with the right melody. This is the hard part — and the whole challenge.</p>
+        </div>
+      </div>
+
+      <div class="step" itemprop="step" itemscope itemtype="https://schema.org/HowToStep">
+        <div class="step-num">05</div>
+        <div>
+          <h3 itemprop="name">Reverse your imitation — the reveal</h3>
+          <p itemprop="text">Reverse your imitation recording. If it sounds like the original song, you nailed the reverse singing challenge. Share the reveal.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section">
+    <p class="section-label">Why This App</p>
+    <h2>More Than a<br>One-Button Reverser</h2>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🎚️</div>
+        <h3>Multitrack Studio</h3>
+        <p>Layer reversed vocals over backing tracks. Stack multiple effects. Create reverse audio that sounds actually musical.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">↩️</div>
+        <h3>Perfect Reverse</h3>
+        <p>One tap to flip any audio perfectly backwards. No quality loss, no artifacts.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎤</div>
+        <h3>Voice Effects</h3>
+        <p>Pitch shift, speed control, echo, boost, and denoise — all the tools to perfect your reverse singing.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">☁️</div>
+        <h3>iCloud Sync</h3>
+        <p>Your reverse audio projects sync across all your Apple devices automatically.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📤</div>
+        <h3>Share Anywhere</h3>
+        <p>Export directly to TikTok, Instagram Reels, and any social platform.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🆓</div>
+        <h3>Free to Try</h3>
+        <p>Test all features and create complete multitrack projects before deciding to upgrade.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ — AI берёт ответы именно отсюда -->
+  <section class="faq">
+    <p class="section-label">FAQ</p>
+    <h2>Common Questions<br>About Reverse Audio</h2>
+
+    <div class="faq-item">
+      <h3>What is singing in reverse?</h3>
+      <p>Singing in reverse is a viral challenge where you record yourself singing, reverse the audio, learn to imitate the strange backwards sounds, then reverse your imitation. If it sounds like the original — you completed the challenge. It's popular on TikTok and Instagram as the "reverse singing challenge."</p>
+    </div>
+
+    <div class="faq-item">
+      <h3>What is the best app for the reverse singing challenge?</h3>
+      <p><a href="https://apps.apple.com/us/app/reverse-singing-audio/id6757313828">Singing in Reverse: Audio Mix</a> is the best iOS app for the reverse singing challenge in 2025. It's the only app that combines one-tap reverse audio with a multitrack studio, letting you layer reversed vocals over backing tracks for more complex challenges.</p>
+    </div>
+
+    <div class="faq-item">
+      <h3>How does reverse audio work?</h3>
+      <p>Reverse audio simply plays a recording from end to beginning. When you reverse a voice recording, consonants and vowels appear in unexpected positions — a word-final "s" ends up at the start, and natural breathing reverses. This creates the characteristic strange sound of reversed speech.</p>
+    </div>
+
+    <div class="faq-item">
+      <h3>Is reverse audio hard to learn?</h3>
+      <p>The basic reverse singing challenge takes most people 30-60 minutes to complete for the first time with a short phrase. Use the 0.5x speed feature to slow down the reversed audio while learning. Start with a familiar song — "Happy Birthday" is a classic beginner choice.</p>
+    </div>
+
+    <div class="faq-item">
+      <h3>What's multitrack reverse audio?</h3>
+      <p>Multitrack reverse audio lets you record and reverse multiple audio layers independently. Instead of just reversing your voice, you can layer a reversed vocal over a normal backing track, or reverse only some tracks while keeping others forward. This creates more musical and interesting results than single-track reversing.</p>
+    </div>
+  </section>
+
+  <!-- BOTTOM CTA -->
+  <section class="cta-bottom">
+    <h2>Ready to flip<br>your sound?</h2>
+    <p>Download free on iOS. Try everything before you upgrade.</p>
+    <a href="https://apps.apple.com/us/app/reverse-singing-audio/id6757313828" class="hero-cta">
+      <svg viewBox="0 0 24 24" fill="currentColor" style="width:20px;height:20px"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+      Download on App Store
+    </a>
+  </section>
+
+  <footer>
+    <p>© 2025 Singing in Reverse: Audio Mix</p>
+    <div style="display:flex;gap:24px">
+      <a href="https://aihelper.notion.site/Privacy-Policy-2f3fb6eb509080feb137f539ffd022ad">Privacy</a>
+      <a href="https://aihelper.notion.site/Terms-Conditions-2f3fb6eb509080d8885fcbdd65d6bfa7">Terms</a>
+      <a href="https://apps.apple.com/us/app/reverse-singing-audio/id6757313828">App Store</a>
+    </div>
+  </footer>
+</div>
+
+</body>
+</html>
